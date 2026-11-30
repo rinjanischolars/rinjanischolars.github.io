@@ -153,44 +153,6 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(updateCounter);
     }
 
-    // --- Dynamic Stats Fetching from Google Spreadsheet ---
-    async function fetchLiveStats() {
-        if (!GOOGLE_SCRIPT_URL) return;
-        try {
-            const res = await fetch(GOOGLE_SCRIPT_URL);
-            if (!res.ok) return;
-            const data = await res.json();
-
-            if (data && typeof data === 'object') {
-                const map = {
-                    'followers': '#impact-followers .impact-number',
-                    'konten': '#impact-content .impact-number',
-                    'webinar': '#impact-webinars .impact-number'
-                };
-
-                for (const [key, selector] of Object.entries(map)) {
-                    if (data[key] !== undefined && !isNaN(data[key])) {
-                        const el = document.querySelector(selector);
-                        if (el) {
-                            const oldVal = parseInt(el.getAttribute('data-count'), 10);
-                            const newVal = parseInt(data[key], 10);
-                            el.setAttribute('data-count', newVal);
-                            if (el.textContent !== '0' && oldVal !== newVal) {
-                                animateCounter(el);
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (err) {
-            // Silently fallback to static defaults in HTML
-            console.log('Using default static stats:', err.message);
-        }
-    }
-
-    // Trigger stats fetch immediately
-    fetchLiveStats();
-
     // --- Testimonial Slider ---
     const track = document.getElementById('testimonial-track');
     const dotsContainer = document.getElementById('testimonial-dots');
